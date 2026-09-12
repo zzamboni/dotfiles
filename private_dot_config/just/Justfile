@@ -190,7 +190,7 @@ disable-idle-suspend:
     systemd-analyze cat-config systemd/logind.conf | grep -nE 'IdleAction|99-disable-idle-suspend\.conf' || true
 
 # Configure systemd-resolved to use NextDNS
-nextdns-configure:
+nextdns-enable:
     #!/usr/bin/env bash
     set -euo pipefail
 
@@ -215,6 +215,33 @@ nextdns-configure:
 
     echo "### Verified config:"
     sudo sed -n '1,20p' "$conf_file"
+
+# Remove NextDNS systemd-resolved configuration
+nextdns-disable:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    conf_file="/etc/systemd/resolved.conf"
+
+    echo "### Removing NextDNS configuration from systemd-resolved"
+
+    if ! sudo test -f "$conf_file"; then
+      echo "### NextDNS configuration already removed; nothing to do."
+      exit 0
+    fi
+
+    sudo rm -f "$conf_file"
+
+    echo "### Restarting systemd-resolved"
+    sudo systemctl restart systemd-resolved
+
+    echo "### Verified config removed:"
+    if sudo test ! -e "$conf_file"; then
+      echo "### $conf_file is absent"
+    else
+      echo "### ERROR: $conf_file still exists"
+      exit 1
+    fi
 
 # Hide grub boot menu
 grub-hide-menu-now:

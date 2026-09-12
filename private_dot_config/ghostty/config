@@ -59,7 +59,7 @@ clipboard-write = allow
 
 maximize = true
 
-# theme = GruvboxDark
+# theme = Gruvbox Dark
 
 # Make the selection match the colors in the terminal
 selection-foreground = cell-background
