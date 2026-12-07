@@ -19,7 +19,124 @@ Currently only support 3x3 tabs grid.
   --pinned-tab-height: 40px;
   --animation-speed: 280ms;
   --pinned-tile-bg: var(--colorAccentBg, rgba(255, 255, 255, 0.2));
-  --pinned-tile-bg-active: var(--colorBg);
+  --pinned-tile-bg-active: rgba(255, 255, 255, 0.55);
+}
+
+/* Newer Vivaldi versions place pinned tabs beside the regular tab strip. */
+body:has(#tabs-tabbar-container:is(.left, .right)) {
+  @container style(--fluid-tabs-grid: on) {
+    #tabs-tabbar-container:is(.left, .right) #tabs-container:has(.pinned-group),
+    #tabs-container:has(.pinned-group) .resize {
+      min-width: 0 !important;
+      max-width: 100%;
+    }
+
+    #tabs-container:has(.pinned-group) .tab-strip {
+      display: block !important;
+    }
+
+    #tabs-container .pinned-group {
+      display: grid !important;
+      grid-template-columns: repeat(var(--pinned-column-count), minmax(0, 1fr));
+      gap: var(--pinned-gap);
+      position: relative !important;
+      box-sizing: border-box;
+      width: calc(100% - 2 * var(--pinned-gap)) !important;
+      min-width: 0 !important;
+      max-width: calc(100% - 2 * var(--pinned-gap)) !important;
+      align-self: stretch;
+      height: auto !important;
+      flex: 0 0 auto;
+      margin: var(--pinned-gap);
+      transform: none !important;
+    }
+
+    #tabs-container .pinned-group > span {
+      display: contents !important;
+    }
+
+    #tabs-container .pinned-group .tab-position.is-pinned {
+      display: block !important;
+      position: relative !important;
+      inset: auto !important;
+      transform: none !important;
+      width: 100% !important;
+      height: var(--pinned-tab-height) !important;
+      min-height: var(--pinned-tab-height) !important;
+      max-height: var(--pinned-tab-height) !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      --Height: var(--pinned-tab-height);
+    }
+
+    #tabs-container .pinned-group .tab-wrapper {
+      position: relative !important;
+      transform: none !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: var(--pinned-tab-height) !important;
+      max-height: var(--pinned-tab-height) !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--pinned-tile-bg) !important;
+    }
+
+    #tabs-container .pinned-group .tab {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: var(--pinned-tab-height) !important;
+      max-height: var(--pinned-tab-height) !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      background: transparent !important;
+    }
+
+    #tabs-container .pinned-group .tab-header {
+      justify-content: center;
+      box-sizing: border-box;
+      min-width: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      height: 100%;
+    }
+
+    #tabs-container .pinned-group .favicon {
+      margin: auto !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      flex-shrink: 1;
+      width: var(--pinned-icon-size) !important;
+      height: var(--pinned-icon-size) !important;
+    }
+
+    #tabs-container .pinned-group .favicon :is(img, svg) {
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    #tabs-container .pinned-group :is(.title, .close) {
+      display: none !important;
+    }
+
+    #tabs-container .pinned-group .tab-wrapper.active,
+    #tabs-container .pinned-group .tab-wrapper[aria-selected="true"],
+    #tabs-container .pinned-group .tab-wrapper:has(.tab.active),
+    #tabs-container .pinned-group .is-pinned.active .tab-wrapper {
+      background: var(--pinned-tile-bg-active) !important;
+    }
+
+    #tabs-container .pinned-group .tab-wrapper.active .tab,
+    #tabs-container .pinned-group .tab-wrapper[aria-selected="true"] .tab {
+      background: var(--pinned-tile-bg-active) !important;
+    }
+
+    #tabs-container:has(.pinned-group) .tab-strip > span {
+      margin-top: 0 !important;
+    }
+  }
 }
 
 /* === Conditional: only apply when tabs-tabbar-container has class="left" or "right" === */

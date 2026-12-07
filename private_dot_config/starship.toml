@@ -85,22 +85,31 @@ disabled = true
 [custom.git_remote_url]
 description = 'Remote git repository'
 when = 'git rev-parse --is-inside-work-tree'
-command = """
-GIT_REMOTE=$(command git ls-remote --get-url 2> /dev/null)
-GIT_REMOTE_URL=$(echo $GIT_REMOTE | sed -E 's/^https?:\\/\\/(.+@)?//; s/\\.git$//; s/.+@(.*):(.*)$/\\1\\/\\2/; s/\\/$//')
-if [[ "$GIT_REMOTE" =~ "github" ]]; then
-    GIT_REMOTE_SYMBOL=" "
-elif [[ "$GIT_REMOTE" =~ "gitlab" ]]; then
-    GIT_REMOTE_SYMBOL=" "
-elif [[ "$GIT_REMOTE" =~ "bitbucket" ]]; then
-    GIT_REMOTE_SYMBOL=" "
-elif [[ -n "$GIT_REMOTE" ]]; then
-    GIT_REMOTE_SYMBOL=" "
+command = '''
+remote=$(command git ls-remote --get-url 2>/dev/null)
+[[ $remote != *[[:cntrl:]]* ]] || exit 0
+remote=${remote%/}
+remote=${remote%.git}
+if [[ $remote =~ ^(https?)://([^/@]+@)?([^/]+)(/.*)?$ ]]; then
+    label=${BASH_REMATCH[3]}${BASH_REMATCH[4]}
+    # WezTerm adds https:// to short labels. Keep plain HTTP explicit.
+    [[ ${BASH_REMATCH[1]} == http ]] && label=http://$label
+elif [[ $remote =~ ^ssh://([^/@]+@)?([^/:]+)(:[0-9]+)?/(.+)$ ]]; then
+    label=${BASH_REMATCH[2]}/${BASH_REMATCH[4]}
+elif [[ $remote != *://* && $remote != *::* && $remote =~ ^([^/@:]+@)?([^/:]+):/?(.+)$ ]]; then
+    label=${BASH_REMATCH[2]}/${BASH_REMATCH[3]}
 else
-    GIT_REMOTE_SYMBOL=" "
+    printf ' %s' "$remote"
+    exit
 fi
-echo "$GIT_REMOTE_SYMBOL$GIT_REMOTE_URL"
-"""
+case "$label" in
+    *github*)    icon= ;;
+    *gitlab*)    icon= ;;
+    *bitbucket*) icon= ;;
+    *)           icon= ;;
+esac
+printf '%s %s' "$icon" "$label"
+'''
 # Default format is according to the segmented-brackets preset (https://github.com/starship/starship/pull/2747)
 format = '\[[$output]($style)\]'
 # If you prefer the default Starship style, use the following
@@ -236,6 +245,9 @@ format = '\[[$symbol$workspace]($style)\]'
 [time]
 format = '\[[$time]($style)\]'
 
+[typst]
+format = '\[[$symbol($version )]($style)\]'
+
 [username]
 format = '\[[$user]($style)\]'
 
@@ -248,4 +260,5 @@ format = '\[[$symbol($version)]($style)\]'
 
 [zig]
 format = '\[[$symbol($version)]($style)\]'
+
 

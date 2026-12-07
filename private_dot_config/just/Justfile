@@ -632,7 +632,33 @@ fonts-list:
 # Remove downloaded archives and staging
 fonts-clean-cache:
     rm -rf "{{fonts_cache}}" "{{fonts_staging}}"
-    
+
+# Assign custom folder icons in Gnome. Icons must be under folder-icons/ in the same directory as the Justfile
+folder-icons:
+    #!/usr/bin/env python3
+    import os
+    from pathlib import Path
+    from shutil import copyfile
+    from subprocess import run
+
+    source = Path.cwd() / "folder-icons"
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    dest = data / "icons/custom-folders"
+    dest.mkdir(parents=True, exist_ok=True)
+
+    folders = ["Applications", "backups", "bin", "Dropbox", "Library",
+               "Obsidian", "org", "Personal", "Reference", "tmp"]
+    for name in folders:
+        folder = Path.home() / name
+        icon = dest / f"folder-{name.lower()}.svg"
+        copyfile(source / icon.name, icon)
+        if not folder.is_dir():
+            print(f"Skipping missing folder: {folder}")
+            continue
+        run(["/usr/bin/gio", "set", "-n", "-t", "string", str(folder),
+             "metadata::custom-icon", icon.absolute().as_uri()], check=True)
+        print(f"Set icon: {folder}")
+
 # --- Config and dotfiles ---------------------------------------------------
 
 # Clone Elvish configuration
