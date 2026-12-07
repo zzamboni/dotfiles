@@ -7,7 +7,6 @@ local M = {}
 local padding = string.rep(' ', 1024)
 
 function M.apply(config)
-  config.use_fancy_tab_bar = true
   -- The fancy renderer counts the + button as a tab when dividing the width.
   config.show_new_tab_button_in_tab_bar = false
 

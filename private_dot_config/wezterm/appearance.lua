@@ -26,11 +26,22 @@ function M.apply(config)
   --     '#7aa6da', '#c397d8', '#70c0b1', '#eaeaea',
   --   },
   -- }
-  config.window_padding = { left = 2, right = 2, top = 2, bottom = 2 }
+  -- config.window_padding = { left = 2, right = 2, top = 2, bottom = 2 }
 
   -- WezTerm cannot hide the titlebar only while maximized; keep it hidden.
   config.window_decorations = 'RESIZE'
-  config.hide_tab_bar_if_only_one_tab = true
+  config.hide_tab_bar_if_only_one_tab = false
+  config.use_fancy_tab_bar = true
+  config.tab_bar_at_bottom = false
+
+  -- Elvish renders the Starship remote as [icon host/path]. Link the label.
+  local rules = wezterm.default_hyperlink_rules()
+  table.insert(rules, 1, {
+    regex = [=[\[[] ((?:[\w.-]+|\[[a-fA-F0-9:]+\])(?::\d+)?(?:/[^\s\]]*)?)\]]=],
+    format = 'https://$1',
+    highlight = 1,
+  })
+  config.hyperlink_rules = rules
 
 end
 
